@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show, Don't Tell — Facilitator Toolkit</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #001A3D; color: #fff; min-height: 100vh; }
+  .nav { display: flex; align-items: center; padding: 0 32px; height: 56px; background: rgba(0,0,0,0.25); border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .nav-brand { font-size: 13px; font-weight: 700; letter-spacing: 2px; opacity: 0.4; margin-right: 40px; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab { padding: 10px 24px; border-radius: 8px 8px 0 0; border: none; background: transparent; color: rgba(255,255,255,0.45); font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .nav-tab:hover { color: rgba(255,255,255,0.7); }
+  .nav-tab.active { background: #001A3D; color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 56px); padding: 20px; }
+
+  .timer-display { font-size: min(26vw, 200px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -3px; line-height: 1; margin-bottom: 6px; transition: color 0.3s; }
+  .timer-display.warning { color: #E68A00; }
+  .timer-display.danger { color: #DC2626; animation: pulse 1s infinite; }
+  .timer-display.done { color: #DC2626; animation: none; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .timer-status { font-size: 16px; opacity: 0.4; margin-bottom: 36px; height: 22px; }
+  .presets { display: flex; gap: 10px; margin-bottom: 20px; }
+  .preset-btn { padding: 9px 26px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.12); background: transparent; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .preset-btn:hover { border-color: #0046AD; background: rgba(0,70,173,0.15); }
+  .preset-btn.active { border-color: #0046AD; background: #0046AD; }
+  .timer-controls { display: flex; gap: 10px; margin-bottom: 16px; }
+  .btn { padding: 13px 36px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .btn:disabled { opacity: 0.25; cursor: default; }
+  .btn-start { background: #16A34A; color: #fff; }
+  .btn-start:hover:not(:disabled) { background: #15803d; }
+  .btn-pause { background: #D97706; color: #fff; }
+  .btn-pause:hover:not(:disabled) { background: #b45309; }
+  .btn-reset { background: #0046AD; color: #fff; }
+  .btn-reset:hover:not(:disabled) { background: #003C88; }
+  .timer-hint { font-size: 12px; opacity: 0.25; margin-top: 8px; }
+
+  .order-container { width: min(640px, 92vw); }
+  .spotlight { text-align: center; padding: 44px 20px 36px; margin-bottom: 24px; border-radius: 16px; background: linear-gradient(135deg, rgba(14,165,160,0.1), rgba(0,70,173,0.1)); border: 1px solid rgba(14,165,160,0.15); min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .spot-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; opacity: 0.4; margin-bottom: 14px; }
+  .spot-emoji { font-size: 60px; margin-bottom: 10px; }
+  .spot-name { font-size: 30px; font-weight: 700; }
+  .spot-counter { font-size: 13px; opacity: 0.4; margin-top: 6px; }
+  .spot-empty { font-size: 17px; opacity: 0.35; line-height: 1.6; }
+  .spot-done-icon { font-size: 50px; margin-bottom: 10px; }
+  .spot-done { font-size: 24px; font-weight: 700; color: #0EA5A0; }
+  .spot-done-sub { font-size: 13px; opacity: 0.35; margin-top: 4px; }
+
+  .action-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+  .abtn { padding: 14px 32px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .abtn:disabled { opacity: 0.2; cursor: default; }
+  .abtn-pick { background: #0EA5A0; color: #fff; }
+  .abtn-pick:hover:not(:disabled) { background: #0c8f8a; }
+  .abtn-done { background: rgba(255,255,255,0.06); color: #fff; border: 2px solid rgba(255,255,255,0.12); }
+  .abtn-done:hover:not(:disabled) { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25); }
+  .abtn-restart { background: rgba(0,70,173,0.15); color: #6baeff; border: 2px solid rgba(0,70,173,0.3); }
+  .abtn-restart:hover { background: rgba(0,70,173,0.25); }
+
+  .sdiv { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px; margin-top: 4px; }
+  .shdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .stitle { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; opacity: 0.3; }
+  .scount { font-size: 11px; opacity: 0.3; }
+
+  .done-list { list-style: none; }
+  .done-item { display: flex; align-items: center; padding: 7px 12px; border-radius: 6px; margin-bottom: 2px; opacity: 0.35; font-size: 13px; }
+  .done-item:nth-child(odd) { background: rgba(255,255,255,0.02); }
+  .done-num { font-size: 12px; font-weight: 700; color: #0EA5A0; width: 26px; flex-shrink: 0; }
+  .done-emoji { font-size: 17px; margin-right: 8px; flex-shrink: 0; }
+
+  .pool-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pool-chip { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 16px; background: rgba(255,255,255,0.04); font-size: 12px; opacity: 0.4; }
+
+  .esection { margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.06); text-align: center; }
+  .etoggle { background: none; border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; font-family: inherit; }
+  .etoggle:hover { color: rgba(255,255,255,0.5); border-color: rgba(255,255,255,0.2); }
+  .ebox { display: none; margin-top: 10px; text-align: left; }
+  .ebox.open { display: block; }
+  .ebox textarea { width: 100%; height: 220px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #fff; font-family: 'Segoe UI', monospace; font-size: 12px; padding: 10px; resize: vertical; line-height: 1.6; }
+  .ebox textarea:focus { outline: none; border-color: #0046AD; }
+  .ebox button { margin-top: 6px; padding: 6px 16px; border-radius: 6px; border: none; background: #0046AD; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .ehint { font-size: 10px; opacity: 0.2; margin-top: 4px; }
+  .footer { position: fixed; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 10px; opacity: 0.1; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">SHOW, DON'T TELL</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('timer')">⏱ Timer</button>
+    <button class="nav-tab" onclick="switchTab('order')">🎲 Random Order</button>
+  </div>
+</nav>
+
+<div id="panel-timer" class="panel active">
+  <div class="timer-display" id="timerDisplay">10:00</div>
+  <div class="timer-status" id="timerStatus">Ready</div>
+  <div class="presets">
+    <button class="preset-btn" onclick="setPreset(1,this)">1 min</button>
+    <button class="preset-btn" onclick="setPreset(5,this)">5 min</button>
+    <button class="preset-btn active" onclick="setPreset(10,this)">10 min</button>
+    <button class="preset-btn" onclick="setPreset(15,this)">15 min</button>
+  </div>
+  <div class="timer-controls">
+    <button class="btn btn-start" id="btnStart" onclick="timerStart()">START</button>
+    <button class="btn btn-pause" id="btnPause" onclick="timerPause()" disabled>PAUSE</button>
+    <button class="btn btn-reset" id="btnReset" onclick="timerReset()">RESET</button>
+  </div>
+  <div class="timer-hint">Space = start/pause · R = reset · F11 = fullscreen</div>
+</div>
+
+<div id="panel-order" class="panel">
+  <div class="order-container">
+    <div class="spotlight" id="spotlight"></div>
+    <div class="action-row" id="actions"></div>
+    <div id="doneSection" class="sdiv" style="display:none">
+      <div class="shdr"><span class="stitle">PRESENTED</span><span class="scount" id="doneCount"></span></div>
+      <ol class="done-list" id="doneList"></ol>
+    </div>
+    <div id="poolSection" class="sdiv">
+      <div class="stitle" style="margin-bottom:8px">IN THE HAT</div>
+      <div class="pool-chips" id="poolChips"></div>
+    </div>
+    <div class="esection">
+      <button class="etoggle" onclick="toggleEdit()">✏️ Edit team members</button>
+      <div class="ebox" id="editBox">
+        <textarea id="editText"></textarea>
+        <button onclick="saveEdit()">Save & Restart</button>
+        <div class="ehint">One per line: emoji [tab] name (e.g. 🦊	Tom — OptiPartner)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">NPE DIGITAL UNIT | FACILITATOR TOOLKIT</div>
+
+<script>
+// TIMER
+let totalSec=600,remainSec=600,tInt=null,tRun=false;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function updateTimer(){const el=document.getElementById('timerDisplay'),st=document.getElementById('timerStatus');el.textContent=fmt(remainSec);el.className='timer-display';if(remainSec===0){el.classList.add('done');st.textContent="Time's up!";clearInterval(tInt);tRun=false;document.getElementById('btnStart').disabled=true;document.getElementById('btnPause').disabled=true;document.title="⏰ TIME'S UP";playBeep();}else if(remainSec<=30){el.classList.add('danger');st.textContent="Final seconds...";}else if(remainSec<=120){el.classList.add('warning');st.textContent="2 minutes remaining";}else if(tRun){st.textContent="Running...";}if(tRun)document.title=fmt(remainSec)+' — Timer';}
+function timerStart(){if(tRun)return;tRun=true;document.getElementById('btnStart').disabled=true;document.getElementById('btnPause').disabled=false;tInt=setInterval(()=>{remainSec--;updateTimer();},1000);updateTimer();}
+function timerPause(){if(!tRun)return;tRun=false;clearInterval(tInt);document.getElementById('btnStart').disabled=false;document.getElementById('btnPause').disabled=true;document.getElementById('timerStatus').textContent='Paused';}
+function timerReset(){tRun=false;clearInterval(tInt);remainSec=totalSec;document.getElementById('btnStart').disabled=false;document.getElementById('btnPause').disabled=true;document.getElementById('timerStatus').textContent='Ready';document.title="Show, Don't Tell — Facilitator Toolkit";updateTimer();}
+function setPreset(m,b){totalSec=m*60;remainSec=totalSec;document.querySelectorAll('.preset-btn').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');timerReset();}
+function playBeep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,.3,.6].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=d===.6?600:800;g.gain.value=.2;o.start(c.currentTime+d);o.stop(c.currentTime+d+.18);});}catch(e){}}
+
+// RANDOM ORDER
+let team=[
+  {emoji:'🦊',name:'Anders Reske-Nielsen'},
+  {emoji:'🐺',name:'Christer Utzen'},
+  {emoji:'🦁',name:'John Healy'},
+  {emoji:'🦅',name:'Lasse Glibstrup'},
+  {emoji:'🐻',name:'Fernando Marques'},
+  {emoji:'🐬',name:'Cristobal Arentsen'},
+  {emoji:'🦉',name:'Javier Bracicorto'},
+  {emoji:'🐎',name:'Mo Tanveer'},
+  {emoji:'🐆',name:'Javier Gonzalez'},
+  {emoji:'🦈',name:'Luis Briones'},
+  {emoji:'🐙',name:'Jorge Chavero'}
+];
+
+let pool=[],done=[],current=null,spinId=null;
+
+function render(){
+  const spot=document.getElementById('spotlight');
+  const acts=document.getElementById('actions');
+  if(current){
+    spot.innerHTML='<div class="spot-label">NOW PRESENTING</div><div class="spot-emoji">'+current.emoji+'</div><div class="spot-name">'+current.name+'</div><div class="spot-counter">#'+(done.length+1)+' of '+team.length+'</div>';
+    acts.innerHTML='<button class="abtn abtn-done" onclick="markDone()">✓ DONE — pick next</button>';
+  }else if(pool.length>0){
+    const msg=done.length===0?'Click 🎲 PICK to draw the first name':pool.length+' remaining';
+    spot.innerHTML='<div class="spot-label">NEXT PRESENTER</div><div class="spot-empty">'+msg+'</div>';
+    acts.innerHTML='<button class="abtn abtn-pick" onclick="pickNext()">🎲 PICK</button>';
+  }else{
+    spot.innerHTML='<div class="spot-done-icon">🎉</div><div class="spot-done">Session complete</div><div class="spot-done-sub">'+team.length+' presentations finished</div>';
+    acts.innerHTML='<button class="abtn abtn-restart" onclick="restart()">↺ RESTART SESSION</button>';
+  }
+  const ds=document.getElementById('doneSection'),dl=document.getElementById('doneList');
+  if(done.length>0){ds.style.display='';document.getElementById('doneCount').textContent=done.length+' of '+team.length;dl.innerHTML=done.map((p,i)=>'<li class="done-item"><span class="done-num">'+(i+1)+'</span><span class="done-emoji">'+p.emoji+'</span><span>'+p.name+'</span></li>').join('');}else{ds.style.display='none';}
+  const ps=document.getElementById('poolSection'),pc=document.getElementById('poolChips');
+  if(pool.length>0){ps.style.display='';pc.innerHTML=pool.map(p=>'<div class="pool-chip"><span>'+p.emoji+'</span><span>'+p.name.split('—')[0].trim()+'</span></div>').join('');}else{ps.style.display='none';}
+}
+
+function pickNext(){
+  if(pool.length===0||current)return;
+  const spot=document.getElementById('spotlight');
+  document.getElementById('actions').innerHTML='';
+  let spins=0,total=14+Math.floor(Math.random()*8);
+  clearInterval(spinId);
+  spinId=setInterval(function(){
+    const rp=pool[Math.floor(Math.random()*pool.length)];
+    spot.innerHTML='<div class="spot-label">DRAWING...</div><div class="spot-emoji">'+rp.emoji+'</div><div class="spot-name" style="opacity:0.5">'+rp.name+'</div>';
+    spins++;
+    if(spins>=total){clearInterval(spinId);const idx=Math.floor(Math.random()*pool.length);current=pool.splice(idx,1)[0];render();}
+  },80);
+}
+
+function markDone(){if(!current)return;done.push(current);current=null;render();}
+function restart(){pool=[...team];done=[];current=null;render();}
+
+// EDIT
+function toggleEdit(){const b=document.getElementById('editBox');if(!b.classList.contains('open'))document.getElementById('editText').value=team.map(p=>p.emoji+'\t'+p.name).join('\n');b.classList.toggle('open');}
+function saveEdit(){const lines=document.getElementById('editText').value.trim().split('\n').filter(l=>l.trim());team=lines.map(l=>{const p=l.split('\t');if(p.length>=2)return{emoji:p[0].trim(),name:p.slice(1).join(' ').trim()};const m=l.match(/^(\S+)\s+(.+)$/);if(m)return{emoji:m[1],name:m[2]};return{emoji:'👤',name:l.trim()};});document.getElementById('editBox').classList.remove('open');restart();}
+
+// NAV
+function switchTab(t){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));document.getElementById('panel-'+t).classList.add('active');event.target.classList.add('active');}
+document.addEventListener('keydown',function(e){if(e.target.tagName==='TEXTAREA')return;if(e.code==='Space'){e.preventDefault();tRun?timerPause():timerStart();}if(e.code==='KeyR')timerReset();});
+
+restart();
+</script>
+</body>
+</html>
